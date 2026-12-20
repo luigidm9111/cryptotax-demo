@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Token stile iOS dark (grigi di sistema). Verde/rosso SOLO sui P&L. */
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --border: rgba(84, 84, 88, 0.65);
+  --separator: rgba(84, 84, 88, 0.5);
+  --text: #f2f2f7;
+  --muted: #8e8e93;
+  --accent: #0a84ff;
+  --green: #30d158;
+  --red: #ff453a;
+  --radius-card: 16px;
+  --radius-ctl: 12px;
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --spring: cubic-bezier(.32, .72, 0, 1); /* sovrascritto da linear() dove supportato */
+  --nav: 54px;
+  --sab: calc(env(safe-area-inset-bottom) * 0.4); /* Forma: 40% dell'inset, evita la fascia vuota */
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  background-color: var(--bg);
+}
+
+
+body.app-shell{background-color:transparent}
+body {
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* Skill pwa-ios-fullscreen: VIETATO body fixed + nav statica. Body normale, nav position:fixed. */
+.app-shell {
+  min-height: 100%;
+}
+
+/* Mobile: scorre il documento (come Forma), niente scroller interno in body overflow-hidden */
+@media (min-width: 768px) {
+  .app-shell {
+    height: 100%;
+  }
+}
+
+/* REGOLA MOBILE (maintainer, 13/12/2026): con html/body a height:100% la pagina e' un flex item
+   alto quanto lo schermo e il contenuto sborda FUORI dal box: il padding-bottom non viene
+   applicato e la bottom bar copre la coda della pagina. Su mobile l'altezza deve seguire il
+   contenuto, cosi' ogni pagina resta "piu' lunga" e il padding di sicurezza sotto funziona. */
+@media (max-width: 767px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+  }
+  body.app-shell {
+    display: block;
+  }
+  body.app-shell > main {
+    min-height: 100dvh;
+  }
+}
+
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+
+/* Bottom bar mobile stile iOS 27 (pillola flottante "liquid glass"), come Forma. Il box nav resta fixed;bottom:0 (ricetta iOS invariata): cambia solo l'interno. */
+.bnav{transform:translateZ(0);will-change:transform;height:calc(var(--nav) + var(--sab));padding-bottom:var(--sab);display:flex;justify-content:center;align-items:flex-start;pointer-events:none;background:transparent}
+.bnav-in{position:relative;pointer-events:auto;display:flex;width:min(calc(100% - 24px),calc(5*86px + 8px));height:calc(var(--nav) - 8px);margin-top:2px;padding:4px;gap:2px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 55%),rgba(28,28,30,.56);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.04)}
+/* Indicatore: una sola pillola che scorre sotto la voce attiva (solo transform, --i = indice 0..4 impostato da Sidebar) */
+.bnav-in::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 5);border-radius:999px;background:rgba(10,132,255,.24);box-shadow:inset 0 0 0 1px rgba(10,132,255,.42),inset 0 1px 0 rgba(255,255,255,.18);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .45s var(--spring)}
+.bnav-in>*{position:relative;min-width:0;transition:color .25s ease,transform .2s var(--ease-ios);-webkit-tap-highlight-color:transparent}
+.bnav-in>*:active{transform:scale(.94)}
+.bnav-on{background:transparent}
+.bnav-sheet{left:12px;right:12px;bottom:calc(var(--nav) + var(--sab) + 6px);border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 50%),rgba(28,28,30,.62);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:.5px solid rgba(255,255,255,.18);box-shadow:0 12px 36px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16);transform-origin:50% 100%;animation:pop-up .38s var(--spring) backwards}
+/* Safari iOS (scheda, non PWA): fixed largo >=80% a filo basso colora la zona sotto la barra -> nav 76% a filo, pillola abbassata (come Forma v1.1.27). */
+@supports(-webkit-touch-callout:none){@media(display-mode:browser) and (max-width:767px){
+.bnav{left:12%;right:12%;height:var(--nav);padding-bottom:0}.bnav-in{width:100%;margin-top:7px}
+}}
+/* Cambio pagina: ingresso fluido (fade + salita leggera); backwards = nessun effetto a fine animazione (niente containing block per i fixed interni). */
+@keyframes page-in{from{opacity:0}}
+.page-in{animation:page-in .22s ease-out backwards}
+
+/* ===== Stile iOS (ritocco): ri-mappa la palette scura sui grigi di sistema iOS senza toccare ogni componente ===== */
+.bg-\[\#0f1117\]{background-color:var(--bg)}
+.bg-\[\#161b27\]{background-color:var(--surface)}
+.bg-\[\#1e2535\]{background-color:var(--surface-2)}
+.bg-\[\#252d3d\]{background-color:var(--surface-3)}
+.bg-\[\#1e3a8a\],.bg-\[\#2563eb\],.bg-\[\#3b82f6\]{background-color:var(--accent)}
+.border-\[\#252d3d\],.border-\[\#1e2535\],.border-\[\#334155\]{border-color:var(--separator)}
+.divide-\[\#252d3d\]>:not([hidden])~:not([hidden]),.divide-\[\#1e2535\]>:not([hidden])~:not([hidden]){border-color:var(--separator)}
+.border-\[\#3b82f6\]{border-color:var(--accent)}
+.text-\[\#3b82f6\],.text-\[\#60a5fa\]{color:var(--accent)}
+.ring-\[\#3b82f6\]{--tw-ring-color:var(--accent)}
+.text-\[\#94a3b8\],.text-\[\#64748b\],.text-\[\#475569\],.text-slate-400{color:var(--muted)}
+.text-\[\#cbd5e1\]{color:#e5e5ea}
+.text-\[\#10b981\],.text-\[\#34d399\]{color:var(--green)}
+.text-\[\#ef4444\],.text-\[\#f87171\]{color:var(--red)}
+.accent-\[\#3b82f6\]{accent-color:var(--accent)}
+.rounded-xl{border-radius:var(--radius-card)}
+.rounded-lg{border-radius:10px}
+
+/* Etichette 13px, titoli card 17-20px semibold */
+section>h2,section>div>h2{letter-spacing:-.01em}
+.text-xs{font-size:13px;line-height:1.35}
+.text-\[11px\]{font-size:12px}
+
+/* Large Title sul mobile (34px bold), titoli di pagina piu piccoli da md in su */
+@media (max-width:767px){
+  .page-in h1{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.022em}
+}
+
+/* Contenitori raggruppati: ombra assente, separatori sottili */
+section.bg-\[\#161b27\],form.bg-\[\#161b27\]{border-width:.5px}
+
+/* Pulsanti iOS: 44px, filled / tinted, stato premuto leggero */
+.ios-btn{min-height:44px;padding:0 16px;border-radius:var(--radius-ctl);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;line-height:1;transition:opacity .15s ease,transform .2s var(--ease-ios),background-color .2s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ios-btn:active:not(:disabled){opacity:.7;transform:scale(.97)}
+.ios-btn:disabled{opacity:.45}
+.ios-btn-filled{background:var(--accent);color:#fff}
+.ios-btn-tinted{background:var(--surface-2);color:var(--accent)}
+.ios-btn-gray{background:var(--surface-2);color:#e5e5ea}
+.ios-btn-sm{min-height:44px;padding:0 14px;font-size:14px;font-weight:600}
+.ios-field{min-height:44px;border-radius:var(--radius-ctl)}
+
+/* Switch iOS al posto della checkbox (stesso input, stessi aria-label e handler) */
+.ios-switch{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;border-radius:999px;background:var(--surface-3);margin:0;cursor:pointer;transition:background-color .25s ease;-webkit-tap-highlight-color:transparent}
+.ios-switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transition:transform .38s var(--spring)}
+.ios-switch:checked{background:var(--accent)}
+.ios-switch:checked::after{transform:translateX(20px)}
+.ios-switch:disabled{opacity:.45;cursor:default}
+.ios-switch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Sheet iOS: maniglia e angoli superiori arrotondati */
+.ios-sheet{position:relative;z-index:1;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 40%),rgba(28,28,30,.72);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border-radius:20px 20px 0 0;border:.5px solid rgba(255,255,255,.14);border-bottom:0;box-shadow:0 -10px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16);animation:sheet-up .5s var(--ease-ios) backwards}
+@media (min-width:640px){.ios-sheet{border-radius:20px;border-bottom:.5px solid rgba(255,255,255,.14);animation-name:sheet-pop}}
+.ios-grabber{width:36px;height:5px;border-radius:999px;background:var(--surface-3);margin:0 auto 4px}
+@media (min-width:640px){.ios-grabber{display:none}}
+.ios-backdrop{background:none}
+.ios-backdrop::before{content:"";position:absolute;inset:0;pointer-events:none;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade-in .3s ease-out backwards}
+
+/* ===== Liquid Glass (iOS 26/27): vetro, aura fissa, animazioni leggere =====
+   Regole: solo transform/opacity, 150-500 ms, nessun loop, nessun JS di animazione.
+   Il blur sta solo su barre, sheet e card (non su righe di liste). */
+
+/* Aura statica fissa dietro tutto (nessuna animazione, nessun blur): da' al vetro qualcosa da sfocare */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 42% at 92% -6%,rgba(10,132,255,.20),transparent 70%),radial-gradient(70% 40% at -8% 104%,rgba(90,200,250,.11),transparent 70%),radial-gradient(60% 30% at 0% 38%,rgba(10,132,255,.06),transparent 70%)}
+/* Fascia sotto la status bar (solo dove esiste una safe-area, altezza 0 altrove): nera piena, senza sfocatura */
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:35;pointer-events:none;background:#000}
+
+/* Card in vetro: riflesso in alto, bordo luminoso, ombra morbida. Niente blur su tabelle (overflow-hidden), voci di lista e card che contengono elementi fixed (sheet/modali: il blur li romperebbe) */
+.bg-\[\#161b27\].rounded-xl,.bg-\[\#161b27\].rounded-2xl,section.bg-\[\#161b27\],form.bg-\[\#161b27\],nav.bg-\[\#161b27\]{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%),rgba(28,28,30,.66);box-shadow:0 8px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.10)}
+.bg-\[\#161b27\].rounded-xl:not(.overflow-hidden,article,li,:has(.fixed)),.bg-\[\#161b27\].rounded-2xl:not(.overflow-hidden,:has(.fixed)),section.bg-\[\#161b27\]:not(:has(.fixed)),form.bg-\[\#161b27\],nav.bg-\[\#161b27\]{-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%)}
+.border-\[\#252d3d\].bg-\[\#161b27\]{border-color:rgba(255,255,255,.11)}
+/* Riquadri interni (picker, posizioni, campi): vetro piu scuro, senza blur */
+.rounded-lg.bg-\[\#0f1117\],.rounded-xl.bg-\[\#0f1117\]{background:rgba(0,0,0,.30)}
+.rounded-lg.bg-\[\#0f1117\].border-\[\#252d3d\],.rounded-xl.bg-\[\#0f1117\].border-\[\#252d3d\]{border-color:rgba(255,255,255,.10)}
+.ios-sheet .bg-\[\#0f1117\]{background:rgba(0,0,0,.28)}
+.ios-sheet .divide-\[\#252d3d\]>:not([hidden])~:not([hidden]){border-color:rgba(255,255,255,.10)}
+.bg-\[\#1e2535\].border,.ios-field{background-color:rgba(118,118,128,.24)}
+.ios-btn-gray,.ios-btn-tinted{background:rgba(118,118,128,.28)}
+/* Overlay modali delle altre pagine: vetro sfocato */
+.fixed.inset-0.bg-black\/60{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade-in .25s ease-out backwards}
+
+/* Animazioni (solo opacity/transform) */
+@keyframes fade-in{from{opacity:0}}
+@keyframes card-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+@keyframes sheet-pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes pop-up{from{opacity:0;transform:translateY(12px) scale(.94)}}
+@keyframes pnl-tick{from{opacity:.3;transform:translateY(3px)}}
+@keyframes drop-in{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+/* Molla vera (overshoot ~4%) dove linear() e' supportato; altrimenti la curva iOS */
+@supports (animation-timing-function:linear(0,1)){:root{--spring:linear(0,.18 5%,.52 11%,.81 18%,.97 25%,1.04 32%,1.045 38%,1.02 47%,.997 60%,1)}}
+
+/* Ingresso card in sequenza leggera: fade + slide 8px, scaglionato (max ~0.3 s di ritardo) */
+.page-in>div>*,form.bg-\[\#161b27\]{animation:card-in .42s var(--ease-ios) backwards}
+.page-in>div>*:nth-child(2){animation-delay:.04s}
+.page-in>div>*:nth-child(3){animation-delay:.08s}
+.page-in>div>*:nth-child(4){animation-delay:.12s}
+.page-in>div>*:nth-child(5){animation-delay:.16s}
+.page-in>div>*:nth-child(6){animation-delay:.2s}
+.page-in>div>*:nth-child(7){animation-delay:.24s}
+.page-in>div>*:nth-child(n+8){animation-delay:.28s}
+/* Picker "Dal portafoglio" che si apre */
+#posizioni .rounded-lg.bg-\[\#0f1117\].p-3{transform-origin:50% 0;animation:drop-in .3s var(--ease-ios) backwards}
+/* Cambio valore P&L: breve fade (il componente rimonta lo span quando il numero cambia) */
+.pnl-tick{animation:pnl-tick .35s var(--ease-ios) backwards}
+span.pnl-tick{display:inline-block}
+/* Card cliccabili: stato premuto */
+section.cursor-pointer:active,div.rounded-xl.cursor-pointer:active{transform:scale(.985)}
+section.cursor-pointer,div.rounded-xl.cursor-pointer{transition:transform .2s var(--ease-ios),border-color .2s ease}
+/* Pulsanti: stato premuto .97 (i .ios-btn e la barra in basso hanno gia' il loro); rilascio con transizione morbida */
+:where(button:not(:disabled):not(.ios-btn):not(.w-full)):active{transform:scale(.97)}
+button.transition-colors{transition-property:color,background-color,border-color,opacity,transform}
+/* Cambio pagina con View Transitions API (se supportata): dissolvenza breve; durante la transizione niente doppio fade delle card */
+::view-transition-group(root){animation-duration:.24s;animation-timing-function:var(--ease-ios)}
+html.vt-run .page-in,html.vt-run .page-in>div>*{animation:none}
+/* Sidebar desktop: voci con transizione morbida */
+nav .rounded-lg.transition-colors{transition:background-color .2s ease,color .2s ease}
+
+/* Fallback: senza backdrop-filter o con "riduci trasparenza" il vetro diventa opaco */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .bnav-in,.bnav-sheet,.ios-sheet{background:#1c1c1e}
+  .bg-\[\#161b27\].rounded-xl,.bg-\[\#161b27\].rounded-2xl,section.bg-\[\#161b27\],form.bg-\[\#161b27\],nav.bg-\[\#161b27\]{background:#1c1c1e}
+  .ios-backdrop::before,.fixed.inset-0.bg-black\/60{background:rgba(0,0,0,.6)}
+  body::after{background:#000}
+}
+@media (prefers-reduced-transparency:reduce){
+  .bnav-in,.bnav-sheet,.ios-sheet{background:#1c1c1e;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bg-\[\#161b27\].rounded-xl,.bg-\[\#161b27\].rounded-2xl,section.bg-\[\#161b27\],form.bg-\[\#161b27\],nav.bg-\[\#161b27\]{background:#1c1c1e;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none}
+  .rounded-lg.bg-\[\#0f1117\],.rounded-xl.bg-\[\#0f1117\],.ios-sheet .bg-\[\#0f1117\]{background:#000}
+  .ios-backdrop::before,.fixed.inset-0.bg-black\/60{background:rgba(0,0,0,.7);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body::before{display:none}
+  body::after{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+/* Riduci movimento: tutto fermo (le card compaiono subito, nessuna transizione) */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  button:not(:disabled):active{transform:none}
+  .ios-btn:active:not(:disabled),.bnav-in>*:active,section.cursor-pointer:active,div.rounded-xl.cursor-pointer:active{transform:none}
+}

@@ -1,0 +1,32 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/*.csv
+data/*.json
+reports/
+.last_sync_*
+# Next.js
+.next/
+out/
+# DB
+*.db
+*.db-shm
+*.db-wal
+# TS build
+*.tsbuildinfo
+# Python tests/build
+__pycache__/
+*.py[cod]
+# Drizzle migrations (generated — keep schema only)
+drizzle/
+
+koinly-report/
+
+# DB backups (never commit)
+*.bak
+*.bak-*
+crypto-tax.db.bak*
+crypto-tax.db
+# Generated precompute worker bundle (rebuilt during npm run build).
+lib/runtime/

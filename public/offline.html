@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Riconnessione — Crypto Tax Italia</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0f1117;
+      color: #94a3b8;
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+      padding: 24px;
+    }
+    h1 { color: #fff; font-size: 1.25rem; margin-bottom: 8px; }
+    p { font-size: 0.9rem; max-width: 320px; }
+    .spinner {
+      width: 28px; height: 28px; margin-bottom: 16px;
+      border: 3px solid #252d3d; border-top-color: #3b82f6; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="spinner"></div>
+  <h1 id="title">Riconnessione in corso…</h1>
+  <p id="msg">Connessione al server non disponibile. Riprovo automaticamente; nessun dato viene modificato.</p>
+  <script>
+    const destination = window.location.pathname === '/offline.html'
+      ? '/dashboard' : window.location.pathname + window.location.search + window.location.hash
+    navigator.serviceWorker?.getRegistration().then(registration => registration?.update()).catch(() => {})
+    let attempts = 0
+    async function poll() {
+      attempts++
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(10000) })
+        if (res.ok && (await res.json()).status === 'ok') { window.location.replace(destination); return }
+      } catch { /* ancora irraggiungibile */ }
+      if (attempts > 3) {
+        document.getElementById('title').textContent = 'Ancora offline'
+        document.getElementById('msg').textContent = 'Connessione ancora non disponibile. Controlla la rete; continuo a riprovare automaticamente.'
+      }
+      setTimeout(poll, 4000)
+    }
+    setTimeout(poll, 2000)
+  </script>
+</body>
+</html>
